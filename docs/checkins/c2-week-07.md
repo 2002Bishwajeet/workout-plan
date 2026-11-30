@@ -1,13 +1,13 @@
 # Week 07 Check-in — Cycle 2
 
-Block 2 (Intensification), RPE 8–8.5. The app is on Cycle 2 Week 7. Only Upper+ is logged for this week so far.
+Block 2 (Intensification), RPE 8–8.5. The app is on Cycle 2 Week 7. Upper+, Push and Pull are logged; Legs is still outstanding.
 
 ## Week 7 summary
 
 | Session | Date | Sets | Volume (kg) | Status |
 |---------|------|------|-------------|--------|
-| Push | — | — | — | Not logged |
-| Pull | — | — | — | Not logged |
+| Push | 24 Nov | 25 | 7106 | Done, bench top set below range |
+| Pull | 26 Nov | 25 | 8347 | Done, no flags |
 | Legs | — | — | — | Not logged |
 | Upper+ | 22 Nov | 21 | 2061 | Done |
 
@@ -30,16 +30,25 @@ Journal for 22 Nov Upper+:
 | Leg Press | 268 kg | One top-of-range session. Hold, and add 5 kg if Week 7 Legs repeats it |
 | Weighted Dip | unchanged | Below range, so no increase |
 
+## Update, 30 Nov (Push and Pull logged)
+
+- Push: Barbell Bench Press carried a "Below range" flag at 70 kg in the new Block 2 rep range. Incline Barbell Press, Dumbbell OHP, Lateral Raise and Pushdown ticked clean. Volume 7106 kg is level with Week 6 Push (7106 kg).
+- Pull: Pull-up, Chest Supported Row, Lat Pulldown, Face Pull and Barbell Curl all ticked with no flags. 8347 kg is level with Week 6 Pull.
+- Decision: Bench Press holds at 70 kg (no +2.5 kg). One miss at the tighter range is not a trend; re-judge at Week 8 Push.
+- Pull lifts hold. Only one clean Block 2 session so far, so the two-session rule is not met.
+- No weight, programme or app changes this run.
+
 ## Flags
 
-1. **Push, Pull and Legs are missing for Week 7.** Upper+ went first, so the week is only one session in.
+1. **Legs is missing for Week 7.** The last Legs session was 19 Nov, 11 days ago. Do it before advancing to Week 8.
+   - Bench Press fell below range on Push; hold 70 kg.
 2. **Weighted Dip fell below range.** Hold the load and chase reps before adding weight.
 3. **Bench jumped 67.5 → 70 kg on 10 Nov and has only been done twice.** That is why the top-set bump waits.
 4. **Hack Squat** is still absent from `working_weights`, and Leg Press availability is still unconfirmed.
 
 ## Next week
 
-Finish Week 7 (Push, Pull, Legs), then advance to **Cycle 2 Week 8, Block 2**.
+Finish Week 7 (Legs), then advance to **Cycle 2 Week 8, Block 2**.
 
 ## Applied this week
 
@@ -47,5 +56,5 @@ Finish Week 7 (Push, Pull, Legs), then advance to **Cycle 2 Week 8, Block 2**.
 
 ## Proposed, not applied
 
-- **Bench Press 70 → 72.5 kg:** wait for the Week 7 Push top set at the new rep range.
+- **Bench Press 70 → 72.5 kg:** not applied. The Week 7 Push top set was below range.
 - **Leg Press 268 → 273 kg:** needs a second top-of-range Legs session.
