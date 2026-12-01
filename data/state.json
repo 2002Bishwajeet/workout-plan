@@ -2,7 +2,7 @@
   "version": 1,
   "athlete": "Bishwajeet",
   "current_block": 1,
-  "current_week": 7,
+  "current_week": 8,
   "cycle": 2,
   "working_weights": {
     "push": [
@@ -179,13 +179,7 @@
       }
     ]
   },
-  "in_progress": {
-    "2-7-legs-1": [
-      0,
-      1,
-      2
-    ]
-  },
+  "in_progress": {},
   "bodyweight_log": [],
   "log": [
     {
@@ -875,9 +869,22 @@
       "vol": 8347,
       "focus": "Heavy deadlift · pull-up density · row volume",
       "notes": "Did  shoulder traps 3 set 12 rep 25kg dumbell each"
+    },
+    {
+      "date": "2026-12-01T12:51:07.648Z",
+      "week": 7,
+      "name": "Legs",
+      "sessionId": "legs-1",
+      "sessionKey": "2-7-legs-1",
+      "sets": 20,
+      "vol": 13242,
+      "focus": "Leg press intensity · quad + posterior chain",
+      "top_of_range": {
+        "leg_press": true
+      }
     }
   ],
-  "updated_at": "2026-12-01T12:45:58.889Z",
+  "updated_at": "2026-12-01T12:51:08.331Z",
   "weight_history": [
     {
       "date": "2026-07-27T16:45:46.764Z",
@@ -1454,9 +1461,5 @@
       "to": 50
     }
   ],
-  "tor": {
-    "2-7-legs-1": {
-      "leg_press": true
-    }
-  }
+  "tor": {}
 }
