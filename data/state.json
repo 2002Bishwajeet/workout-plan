@@ -179,7 +179,11 @@
       }
     ]
   },
-  "in_progress": {},
+  "in_progress": {
+    "2-7-legs-1": [
+      0
+    ]
+  },
   "bodyweight_log": [],
   "log": [
     {
@@ -871,7 +875,7 @@
       "notes": "Did  shoulder traps 3 set 12 rep 25kg dumbell each"
     }
   ],
-  "updated_at": "2026-11-26T13:00:44.001Z",
+  "updated_at": "2026-12-01T12:15:32.210Z",
   "weight_history": [
     {
       "date": "2026-07-27T16:45:46.764Z",
@@ -1448,5 +1452,9 @@
       "to": 50
     }
   ],
-  "tor": {}
+  "tor": {
+    "2-7-legs-1": {
+      "leg_press": true
+    }
+  }
 }
