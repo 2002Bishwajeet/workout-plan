@@ -1,6 +1,6 @@
 # Week 07 Check-in — Cycle 2
 
-Block 2 (Intensification), RPE 8–8.5. The app is on Cycle 2 Week 7. Upper+, Push and Pull are logged; Legs is still outstanding.
+Block 2 (Intensification), RPE 8–8.5. The app is on Cycle 2 Week 7. All four Week 7 sessions are now logged (Legs added 1 Dec).
 
 ## Week 7 summary
 
@@ -8,7 +8,7 @@ Block 2 (Intensification), RPE 8–8.5. The app is on Cycle 2 Week 7. Upper+, Pu
 |---------|------|------|-------------|--------|
 | Push | 24 Nov | 25 | 7106 | Done, bench top set below range |
 | Pull | 26 Nov | 25 | 8347 | Done, no flags |
-| Legs | — | — | — | Not logged |
+| Legs | 1 Dec | 20 | 13242 | Done, Leg Press top of range |
 | Upper+ | 22 Nov | 21 | 2061 | Done |
 
 - Week 6 closed out on 22 Nov: Pull (25 sets, 8347 kg) completed that day, and Legs (20 sets, 13242 kg) on 19 Nov.
@@ -38,23 +38,28 @@ Journal for 22 Nov Upper+:
 - Pull lifts hold. Only one clean Block 2 session so far, so the two-session rule is not met.
 - No weight, programme or app changes this run.
 
+## Update, 7 Dec (Legs logged 1 Dec)
+
+- Legs: Leg Press carried "Top of range" (second time after 19 Nov); Bulgarian Split Squat, Leg Extension and Standing Calf Raise ticked clean. 20 sets, 13242 kg, level with Week 6 Legs.
+- Decision: Leg Press +5 kg, as the two-session lower-body rule is met.
+- App is on Cycle 2 Week 8. No Week 8 sessions logged yet.
+
 ## Flags
 
-1. **Legs is missing for Week 7.** The last Legs session was 19 Nov, 11 days ago. Do it before advancing to Week 8.
-   - Bench Press fell below range on Push; hold 70 kg.
+1. **Bench Press fell below range on Push at 70 kg;** hold and re-judge at Week 8 Push.
 2. **Weighted Dip fell below range.** Hold the load and chase reps before adding weight.
 3. **Bench jumped 67.5 → 70 kg on 10 Nov and has only been done twice.** That is why the top-set bump waits.
 4. **Hack Squat** is still absent from `working_weights`, and Leg Press availability is still unconfirmed.
 
 ## Next week
 
-Finish Week 7 (Legs), then advance to **Cycle 2 Week 8, Block 2**.
+**Cycle 2 Week 8, Block 2**. Leg Press starts at 273 kg.
 
 ## Applied this week
 
 - `d5c689c`: Bench Back-off 60 → 62.5 kg in `data/state.json`.
+- `6f8818d`: Leg Press 268 → 273 kg in `data/state.json`.
 
 ## Proposed, not applied
 
 - **Bench Press 70 → 72.5 kg:** not applied. The Week 7 Push top set was below range.
-- **Leg Press 268 → 273 kg:** needs a second top-of-range Legs session.
