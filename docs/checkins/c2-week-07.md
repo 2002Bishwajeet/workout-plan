@@ -63,3 +63,10 @@ Journal for 22 Nov Upper+:
 ## Proposed, not applied
 
 - **Bench Press 70 → 72.5 kg:** not applied. The Week 7 Push top set was below range.
+
+## Update, 14 Dec (no new sessions)
+
+- No sessions logged since Legs on 1 Dec. The app is still on Cycle 2 Week 8 with nothing in progress, so no Week 8 session has been started.
+- That makes the week of 7-13 Dec fully missed (Push, Pull, Legs and Upper+). The `state.json` journal shows no commits other than the 7 Dec check-in weight change.
+- No weight or programme changes applied. Leg Press stays at 273 kg and Bench Press holds at 70 kg until Week 8 Push is logged.
+- If the gap was illness, travel or a deliberate break, no change is needed. If it runs longer, consider a lighter re-entry session before resuming Week 8 loads.
