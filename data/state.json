@@ -179,15 +179,7 @@
       }
     ]
   },
-  "in_progress": {
-    "2-8-upper-1": [
-      0,
-      1,
-      2,
-      3,
-      4
-    ]
-  },
+  "in_progress": {},
   "bodyweight_log": [],
   "log": [
     {
@@ -890,9 +882,22 @@
       "top_of_range": {
         "leg_press": true
       }
+    },
+    {
+      "date": "2026-12-19T12:58:51.056Z",
+      "week": 8,
+      "name": "Upper +",
+      "sessionId": "upper-1",
+      "sessionKey": "2-8-upper-1",
+      "sets": 21,
+      "vol": 2151,
+      "focus": "Bench intensity · weighted dip primary · pull volume",
+      "top_of_range": {
+        "dip": true
+      }
     }
   ],
-  "updated_at": "2026-12-19T12:49:10.527Z",
+  "updated_at": "2026-12-19T12:58:51.802Z",
   "weight_history": [
     {
       "date": "2026-07-27T16:45:46.764Z",
@@ -1476,9 +1481,5 @@
       "to": 65
     }
   ],
-  "tor": {
-    "2-8-upper-1": {
-      "dip": true
-    }
-  }
+  "tor": {}
 }
