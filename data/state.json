@@ -179,7 +179,11 @@
       }
     ]
   },
-  "in_progress": {},
+  "in_progress": {
+    "2-8-upper-1": [
+      0
+    ]
+  },
   "bodyweight_log": [],
   "log": [
     {
@@ -884,7 +888,7 @@
       }
     }
   ],
-  "updated_at": "2026-12-07T10:00:56.000Z",
+  "updated_at": "2026-12-19T12:06:58.062Z",
   "weight_history": [
     {
       "date": "2026-07-27T16:45:46.764Z",
