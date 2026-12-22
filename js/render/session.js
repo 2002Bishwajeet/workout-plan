@@ -89,8 +89,9 @@ export function initSession(showViewFn) {
     const exs = activeExercises(s);
     const totalSets = exs.reduce((a,e)=>a+e.sets,0);
     const totalVol = sessionVolume(exs, exerciseWeight);
-    const title = homeMode ? `${s.title} (Home)` : s.title;
-    const focus = homeMode ? homeVariant(s).focus : s.focus;
+    const home = homeMode;
+    const title = home ? `${s.title} (Home)` : s.title;
+    const focus = home ? homeVariant(s).focus : s.focus;
 
     const msg = finishing
       ? `Complete session: ${title} (Wk ${pad(week)}) → Wk ${pad(finalWeek)}`
@@ -105,14 +106,14 @@ export function initSession(showViewFn) {
       // Move any mid-session top-of-range answers onto the log entry —
       // gym only; a home completion must not carry gym rep-quality data.
       const startKey = sessionKeyFor(cycle, startWeek, s.id);
-      const tor = !homeMode && st.tor && (st.tor[key] || st.tor[startKey]);
+      const tor = !home && st.tor && (st.tor[key] || st.tor[startKey]);
       if (!logged) st.log.push({
         date,
         week, name: title, sessionId: s.id, sessionKey: key,
         sets: totalSets, vol: Math.round(totalVol),
         focus,
         ...(tor ? { top_of_range: tor } : {}),
-        ...(homeMode ? { variant: 'home' } : {}),
+        ...(home ? { variant: 'home' } : {}),
         ...(noteText ? { notes: noteText } : {})
       });
       if (st.in_progress) {
