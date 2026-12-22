@@ -98,7 +98,7 @@ Examples already in use:
 
 Keep messages under 80 chars, present-tense, no trailing punctuation. The Worker caps the subject line at 120 chars.
 
-Saves are batched (`js/store.js`): ticks debounce for up to a minute and anchor events (complete session, weight edit, week advance) flush immediately via `Store.update(mutator, message, { flush: true })`. When a save carries several actions, the latest becomes the commit subject and the earlier ones become body bullet lines — the journal keeps every action, grouped per commit. The Worker caps the body at 2000 chars.
+Saves are batched (`js/store.js`): ticks debounce for up to a minute and anchor events (complete session, weight edit, week advance) flush immediately via `Store.update(mutator, message, { flush: true })`. The watch layout flushes every tick, because the page can stop when the wrist drops. When a save carries several actions, the latest becomes the commit subject and the earlier ones become body bullet lines — the journal keeps every action, grouped per commit. The Worker caps the body at 2000 chars.
 
 ---
 
@@ -155,7 +155,7 @@ Store.update(st => {
 
 Check-ins live in `docs/checkins/c<cycle>-week-<WW>.md` (e.g. `c2-week-03.md`), rendered newest-first by `js/render/checkins.js`. Always include the cycle prefix: a bare `week-<WW>.md` is read as cycle 1, so a cycle 2+ review written without it overwrites the first run's review for that week. Log entries don't carry `cycle`; derive it from the `sessionKey` prefix (`2-3-push-1` → cycle 2), and a key without the prefix is cycle 1.
 
-The Monday check-in routine (instructions: `docs/checkin-routine.md`) also applies what it recommends: working weights in `data/state.json`, sets/reps/exercise swaps in `js/data/sessions.js`, and app fixes or features, committed straight to `main` once `node --test tests/*.test.mjs` passes. A direct `state.json` commit is safe: the app's next save gets a 409 and reloads the fresh state.
+The Monday check-in routine (instructions: `docs/checkin-routine.md`) also applies what it recommends: working weights in `data/state.json`, sets/reps/exercise swaps in `js/data/sessions.js`, and app fixes or features, committed straight to `main` once `node --test tests/*.test.mjs` passes. A direct `state.json` commit is safe: the app's next save gets a 409, reloads the fresh state and replays its own unsaved changes on it.
 
 ### Add weeks 2-12 of session data
 

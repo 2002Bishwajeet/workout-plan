@@ -1,5 +1,6 @@
 import { Store } from '../store.js';
 import { WORKER_URL } from '../config.js';
+import { isWatch } from './watch.js';
 
 let _onConnected = null;
 
@@ -22,13 +23,19 @@ export function initSetupModal(onConnectedFn) {
       await Store.load();
       closeSetup();
       if (_onConnected) _onConnected();
+      if (Store.dirty) Store.save(); // changes the old password couldn't save
     } catch (e) {
       errEl.textContent = e.message; errEl.classList.add('show');
       Store.clearPassword();
     }
   });
 
-  document.getElementById('syncPill').addEventListener('click', () => openSetup());
+  document.getElementById('syncPill').addEventListener('click', e => {
+    // Watch: the pill shows "Unsaved" after a failed save, so a tap retries it.
+    // A rejected password (401) still needs the setup screen.
+    if (isWatch() && Store.dirty && !e.currentTarget.title.includes('401')) Store.save();
+    else openSetup();
+  });
 }
 
 export function openSetup(prefillErr) {

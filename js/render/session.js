@@ -6,6 +6,7 @@ import { WARMUPS, rampSets } from '../data/warmups.js';
 import { HOME_SESSIONS, HOME_PREP } from '../data/home-sessions.js';
 import { primaryKeyFor, torStreak, suggestionFor, TOR_TARGET } from '../progression.js';
 import { weightControlHTML, bindWeightControls } from '../ui/weight-editor.js';
+import { confirmFinish, isWatch, renderWatchSession } from '../ui/watch.js';
 
 let activeSession = null;
 let _showView = null;
@@ -24,12 +25,13 @@ function startRestTimer() {
   const lbl = document.getElementById('restTimerLabel');
   if (!el) return;
   clearInterval(_restTimerHandle);
-  let remaining = REST_SECS;
+  const end = Date.now() + REST_SECS * 1000; // the clock, not ticks: timers pause with the page
   el.hidden = false;
   const tick = () => {
+    const remaining = Math.max(0, Math.round((end - Date.now()) / 1000));
     lbl.textContent = remaining > 0 ? `Rest  ${remaining}s` : 'Go';
     bar.style.width = `${(remaining / REST_SECS) * 100}%`;
-    if (remaining-- <= 0) {
+    if (remaining === 0) {
       clearInterval(_restTimerHandle);
       setTimeout(() => { el.hidden = true; }, 800);
     }
@@ -69,7 +71,7 @@ export function initSession(showViewFn) {
   document.getElementById('variantHome').addEventListener('click', () => setVariant(true));
 
   document.getElementById('completeBtn').addEventListener('click', () => {
-    if (!activeSession) return;
+    if (!activeSession || !confirmFinish()) return;
     stopRestTimer();
     const s = activeSession;
     const pad = n => String(n).padStart(2, '0');
@@ -87,29 +89,33 @@ export function initSession(showViewFn) {
     const exs = activeExercises(s);
     const totalSets = exs.reduce((a,e)=>a+e.sets,0);
     const totalVol = sessionVolume(exs, exerciseWeight);
-    const title = homeMode ? `${s.title} (Home)` : s.title;
-    const focus = homeMode ? homeVariant(s).focus : s.focus;
+    const home = homeMode;
+    const title = home ? `${s.title} (Home)` : s.title;
+    const focus = home ? homeVariant(s).focus : s.focus;
 
     const msg = finishing
       ? `Complete session: ${title} (Wk ${pad(week)}) → Wk ${pad(finalWeek)}`
       : `Complete session: ${title} (Wk ${pad(week)})`;
 
+    // This can replay on newer state (see Store.update): don't log the session
+    // twice, and work out the week from the log as it is then.
+    const date = new Date().toISOString();
     Store.update(st => {
       if (!st.log) st.log = [];
+      const logged = st.log.some(l => l.date === date || (l.sessionKey === key && !loggedKeys.has(key)));
       // Move any mid-session top-of-range answers onto the log entry —
       // gym only; a home completion must not carry gym rep-quality data.
       const startKey = sessionKeyFor(cycle, startWeek, s.id);
-      const tor = !homeMode && st.tor && (st.tor[key] || st.tor[startKey]);
-      st.log.push({
-        date: new Date().toISOString(),
+      const tor = !home && st.tor && (st.tor[key] || st.tor[startKey]);
+      if (!logged) st.log.push({
+        date,
         week, name: title, sessionId: s.id, sessionKey: key,
         sets: totalSets, vol: Math.round(totalVol),
         focus,
         ...(tor ? { top_of_range: tor } : {}),
-        ...(homeMode ? { variant: 'home' } : {}),
+        ...(home ? { variant: 'home' } : {}),
         ...(noteText ? { notes: noteText } : {})
       });
-      if (noteEl) noteEl.value = '';
       if (st.in_progress) {
         delete st.in_progress[key];
         delete st.in_progress[startKey];
@@ -120,9 +126,14 @@ export function initSession(showViewFn) {
         delete st.tor[key];
         delete st.tor[startKey];
       }
-      if (st.current_week !== finalWeek) st.current_week = finalWeek;
+      if (st.current_week === startWeek) {
+        const others = new Set(st.log.map(l => l.sessionKey).filter(k => k !== key));
+        st.current_week = completionPlan(week, s, others, cycle).finalWeek;
+      }
     }, msg, { flush: true });
+    if (noteEl && Store.editable) noteEl.value = '';
 
+    if (isWatch()) { _showView('dashboard'); return; }
     const btn = document.getElementById('completeBtn');
     btn.textContent = finishing ? `Wk ${pad(week)} done → Wk ${pad(finalWeek)}`
                     : startingNextWeek ? `Week ${pad(week)} started`
@@ -231,7 +242,7 @@ export function renderExerciseList() {
     }
     return `
       <div class="exercise-row ${isDone ? 'done' : ''}" data-idx="${idx}">
-        <div class="ex-num"><span>${String(idx+1).padStart(2,'0')}</span></div>
+        <div class="ex-num" role="button"><span>${String(idx+1).padStart(2,'0')}</span></div>
         <div>
           <div class="ex-name">${e.name}${calMark}${torMark}</div>
           <div class="ex-meta">${e.sets} sets · ${e.reps} reps</div>
@@ -252,7 +263,7 @@ export function renderExerciseList() {
         const m = st.tor[key] || {};
         m[box.dataset.key] = yes;
         st.tor[key] = m;
-      }, `${yes ? 'Top of range' : 'Below range'}: ${box.dataset.name} (${s.title})`);
+      }, `${yes ? 'Top of range' : 'Below range'}: ${box.dataset.name} (${s.title})`, { flush: isWatch() });
     });
   });
   wrap.querySelectorAll('.tor-change').forEach(btn => {
@@ -267,15 +278,14 @@ export function renderExerciseList() {
       const row = ev.currentTarget.closest('.exercise-row');
       const idx = parseInt(row.dataset.idx);
       const exName = exs[idx].name;
+      const ticking = !doneArr.includes(idx);
       Store.update(st => {
         if (!st.in_progress) st.in_progress = {};
-        const arr = st.in_progress[key] || [];
-        const i = arr.indexOf(idx);
-        const ticking = i < 0;
-        if (i >= 0) arr.splice(i, 1); else arr.push(idx);
+        const arr = (st.in_progress[key] || []).filter(i => i !== idx || ticking);
+        if (ticking && !arr.includes(idx)) arr.push(idx);
         st.in_progress[key] = arr;
-        if (ticking) startRestTimer();
-      }, `Tick: ${exName} (${s.title}${homeMode ? ' · Home' : ''})`);
+      }, `Tick: ${exName} (${s.title}${homeMode ? ' · Home' : ''})`, { flush: isWatch() });
+      if (ticking && Store.editable) startRestTimer();
     });
   });
   bindWeightControls(wrap);
@@ -284,4 +294,5 @@ export function renderExerciseList() {
   document.getElementById('totalSets').textContent = totalSets;
   document.getElementById('totalVolume').textContent = Math.round(totalVol).toLocaleString();
   document.getElementById('estTime').textContent = '~' + Math.min(75, Math.max(45, 35 + totalSets * 2));
+  renderWatchSession(wrap, key, doneArr);
 }
