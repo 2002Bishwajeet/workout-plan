@@ -2194,8 +2194,14 @@ body {
     content: "Connect";
   }
   .sync-pill .dot,
-  .sync-pill:is([data-status="synced"], [data-status="pending"], [data-status="saving"]) {
+  .sync-pill[data-status="synced"] {
     display: none;
+  }
+  .sync-pill:is([data-status="pending"], [data-status="saving"]) {
+    pointer-events: none;
+  }
+  .sync-pill:is([data-status="pending"], [data-status="saving"])::after {
+    content: "Saving";
   }
   .sync-pill[data-status="error"] {
     color: var(--md-on-error-container);
@@ -2621,5 +2627,13 @@ body {
     font-size: 13px;
     letter-spacing: 0;
     text-transform: none;
+  }
+  #bootRetry:not([hidden]) {
+    width: 100%;
+    height: 48px;
+    border-radius: var(--r-full);
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    font: 700 17px/1 var(--w-body);
   }
 }

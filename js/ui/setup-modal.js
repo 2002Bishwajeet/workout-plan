@@ -23,6 +23,7 @@ export function initSetupModal(onConnectedFn) {
       await Store.load();
       closeSetup();
       if (_onConnected) _onConnected();
+      if (Store.dirty) Store.save(); // changes the old password couldn't save
     } catch (e) {
       errEl.textContent = e.message; errEl.classList.add('show');
       Store.clearPassword();

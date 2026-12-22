@@ -8,6 +8,7 @@ export const isWatch = () => query.matches;
 
 let picked = null;   // row tapped in the list; null = first unticked exercise
 let lastKey = '';
+let confirming = false; // Complete was tapped with exercises still open
 
 // `doneArr` is in tick order. Called at the end of every renderExerciseList().
 export function renderWatchSession(wrap, key, doneArr) {
@@ -31,6 +32,8 @@ export function renderWatchSession(wrap, key, doneArr) {
     window.scrollTo(0, 0);
   }));
   mark();
+  document.getElementById('completeBtn').textContent = 'Complete Session';
+  confirming = false;
 
   // Ask about rep quality straight after the tick; the next tick drops it.
   const lastRow = rows[doneArr[doneArr.length - 1]];
@@ -39,12 +42,21 @@ export function renderWatchSession(wrap, key, doneArr) {
   document.getElementById('sessionTitle').dataset.progress = `${doneArr.length}/${rows.length}`;
 }
 
+// Complete Session with exercises still open takes a second tap. True = go on.
+export function confirmFinish() {
+  const open = document.querySelectorAll('#exerciseList .exercise-row:not(.done)').length;
+  if (!isWatch() || !open || confirming) return true;
+  confirming = true;
+  document.getElementById('completeBtn').textContent = `${open} not done. Finish?`;
+  return false;
+}
+
 // Ticking puts the next exercise's button under the same finger, so a double
-// tap would tick two. Drop repeat taps on the committing buttons.
+// tap would tick two, or open a session after Complete. Drop repeat taps.
 export function initWatch(onChange) {
   let last = -Infinity;
-  document.getElementById('session').addEventListener('click', e => {
-    if (!isWatch() || !e.target.closest('.current .ex-num, .tor-btn, .btn-log')) return;
+  document.querySelector('main').addEventListener('click', e => {
+    if (!isWatch() || !e.target.closest('.current .ex-num, .tor-btn, .btn-log, .session-card')) return;
     if (e.timeStamp - last < 1000) e.stopPropagation();
     else last = e.timeStamp;
   }, true);

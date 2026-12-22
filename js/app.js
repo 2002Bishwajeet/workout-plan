@@ -1,7 +1,7 @@
 import { Store } from './store.js';
 import { initStatus, setStatus } from './ui/status.js';
 import { initSetupModal, openSetup } from './ui/setup-modal.js';
-import { initDashboard, setDate, todaySessionId, renderDashboardHero, renderWeekGrid, renderAdherence, renderBodyweight, renderCoachReminders } from './render/dashboard.js';
+import { initDashboard, setDate, sessionToOpen, renderDashboardHero, renderWeekGrid, renderAdherence, renderBodyweight, renderCoachReminders } from './render/dashboard.js';
 import { renderProgramme } from './render/programme.js';
 import { renderWeights } from './render/weights.js';
 import { renderLog } from './render/log.js';
@@ -51,16 +51,21 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') Store.flushNow();
 });
 
-(async function boot() {
+async function boot() {
+  const retry = document.getElementById('bootRetry');
+  retry.hidden = true;
   setDate();
   document.getElementById('bootStatus').textContent = 'Loading…';
   try {
     await Store.load();
     renderAll();
-    const today = todaySessionId();
-    if (isWatch() && today) openSession(today);
+    const open = isWatch() && sessionToOpen();
+    if (open) openSession(open);
     document.getElementById('boot').classList.add('hidden');
   } catch (e) {
     document.getElementById('bootStatus').textContent = `Failed: ${e.message}`;
+    retry.hidden = !isWatch();
   }
-})();
+}
+document.getElementById('bootRetry').addEventListener('click', boot);
+boot();

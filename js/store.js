@@ -11,7 +11,7 @@ export const Store = {
   sha: null,
   password: null,
   saveTimer: null,
-  pendingMsgs: [],
+  pending: [], // { mutator, message } for each change not saved yet
   dirty: false,
   onRender: null,
   _saveChain: null,
@@ -41,19 +41,23 @@ export const Store = {
     const body = await res.json();
     this.state = body.state || defaultState();
     this.sha   = body.sha;
+    // Changes that never reached the server survive a reload.
+    for (const p of this.pending) p.mutator(this.state);
     if (!body.state && this.password) {
       await this.save('Initial state');
     } else {
-      setStatus(this.password ? 'synced' : 'offline');
+      setStatus(!this.password ? 'offline' : this.dirty ? 'pending' : 'synced');
     }
     return this.state;
   },
 
+  // A mutator can run again on newer state (see load), so write it as "make it
+  // so" rather than "toggle", and take the time and the choice outside it.
   update(mutator, message, opts = {}) {
     if (!this.state || !this.password) return;
     mutator(this.state);
     this.dirty = true;
-    if (message) this.pendingMsgs.push(message);
+    this.pending.push({ mutator, message });
     setStatus('pending');
     if (this.onRender) this.onRender();
     if (opts.flush) {
@@ -100,9 +104,10 @@ export const Store = {
 
   async _doSave(forceMsg, opts = {}) {
     if (!this.state || !this.password) return;
+    const batch = this.pending.slice();
+    if (!forceMsg && !batch.length) return; // an earlier save in the queue took it all
     setStatus('saving');
-    const batch = this.pendingMsgs.slice();
-    const msg = forceMsg || this.composeMessage(batch);
+    const msg = forceMsg || this.composeMessage(batch.map(p => p.message));
     try {
       const res = await fetch(`${WORKER_URL}/state`, {
         method: 'POST',
@@ -110,23 +115,20 @@ export const Store = {
         body: JSON.stringify({ state: this.state, sha: this.sha, message: msg }),
         keepalive: !!opts.keepalive
       });
-      // Stale write — newer state on the server (e.g. another tab committed since
-      // we loaded). Reload fresh rather than clobber it: the rejected local edit is
-      // dropped, never the commit. ponytail: drop one tap, not the journal.
-      if (res.status === 409) {
+      // Stale write — newer state on the server (e.g. another device committed
+      // since we loaded). Never clobber it: load() replays the pending changes on
+      // the fresh state, then they are saved. One retry, so this can't loop.
+      if (res.status === 409 && !opts.retry) {
         await this.load();
         if (this.onRender) this.onRender();
-        this.dirty = false;
-        this.pendingMsgs = [];
-        setStatus('synced', 'Reloaded — newer data on server');
-        return;
+        return this._doSave(null, { ...opts, retry: true });
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
       const { sha } = await res.json();
       this.sha = sha;
       // Only drop what this save carried — actions logged mid-flight stay pending.
-      this.pendingMsgs = this.pendingMsgs.slice(batch.length);
-      this.dirty = this.pendingMsgs.length > 0;
+      this.pending = this.pending.slice(batch.length);
+      this.dirty = this.pending.length > 0;
       if (this.dirty) this.scheduleSave();
       setStatus(this.dirty ? 'pending' : 'synced');
     } catch (err) {

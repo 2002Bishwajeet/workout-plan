@@ -58,6 +58,7 @@ function commitWeight(key, raw) {
   if (v < 0) v = 0;
   if (v === w.weight) return;
   const prev = w.weight;
+  const date = new Date().toISOString();
   Store.update(s => {
     for (const cat of Object.values(s.working_weights)) {
       const found = cat.find(x => x.key === key);
@@ -65,13 +66,14 @@ function commitWeight(key, raw) {
         found.weight = v;
         // Stamp the change so top-of-range streaks reset — confirmations
         // earned at the old load must not justify another step at the new one.
-        found.changed_at = new Date().toISOString();
+        found.changed_at = date;
         if (found.calibrate) delete found.calibrate;
       }
     }
     // Progression journal for the Stats view, capped so state stays small.
     if (!s.weight_history) s.weight_history = [];
-    s.weight_history.push({ date: new Date().toISOString(), key, name: w.name, from: prev || 0, to: v });
+    if (s.weight_history.some(h => h.key === key && h.date === date)) return; // replayed after a lost reply
+    s.weight_history.push({ date, key, name: w.name, from: prev || 0, to: v });
     if (s.weight_history.length > 200) s.weight_history.splice(0, s.weight_history.length - 200);
   }, `Update weight: ${w.name} ${prev || '—'} → ${v} kg`, { flush: true });
 }

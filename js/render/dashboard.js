@@ -15,7 +15,7 @@ export function initDashboard(openSessionFn) {
     if (!Store.state || !Store.editable || Store.state.current_week >= 12) return;
     const next = Store.state.current_week + 1;
     const pad = n => String(n).padStart(2, '0');
-    Store.update(st => { st.current_week = next; }, `Advance to Week ${pad(next)}`, { flush: true });
+    Store.update(st => { if (st.current_week === next - 1) st.current_week = next; }, `Advance to Week ${pad(next)}`, { flush: true });
   });
 
   const bwBtn = document.getElementById('bwLogBtn');
@@ -25,9 +25,11 @@ export function initDashboard(openSessionFn) {
       if (!Store.editable) return;
       const v = parseFloat(bwInput.value);
       if (isNaN(v) || v < 30 || v > 250) return;
+      const date = new Date().toISOString();
       Store.update(st => {
         if (!st.bodyweight_log) st.bodyweight_log = [];
-        st.bodyweight_log.push({ date: new Date().toISOString(), weight: v });
+        if (st.bodyweight_log.some(b => b.date === date)) return; // replayed after a lost reply
+        st.bodyweight_log.push({ date, weight: v });
         if (st.bodyweight_log.length > 200) st.bodyweight_log.splice(0, st.bodyweight_log.length - 200);
       }, `Log bodyweight: ${v} kg`, { flush: true });
       bwInput.value = '';
@@ -173,13 +175,21 @@ export function renderCoachReminders() {
   });
 }
 
-// The session scheduled for today, or undefined on a rest day or once trained.
+// The session to open on the watch: one already in progress this week, else the
+// one scheduled for today; undefined on a rest day or once trained.
 // Checks the date too: finishing the week's last session advances the week, and
 // the new week's copy of today's session is not logged yet.
-export function todaySessionId() {
+export function sessionToOpen() {
   const now = new Date();
   const id = SESSION_BY_DAY[now.getDay()];
-  const key = sessionKeyFor(Store.state.cycle, Store.state.current_week, id);
+  const { cycle, current_week: week, in_progress: ip = {} } = Store.state;
+  const key = sessionKeyFor(cycle, week, id);
+  const logged = new Set((Store.state.log || []).map(l => l.sessionKey));
+  const started = sessionsForWeek(week).map(s => s.id).filter(sid => {
+    const k = sessionKeyFor(cycle, week, sid);
+    return !logged.has(k) && (ip[k]?.length || ip[`${k}-home`]?.length);
+  });
+  if (started.length) return started.includes(id) ? id : started.at(-1);
   const trained = (Store.state.log || []).some(l => l.sessionId === id
     && (l.sessionKey === key || new Date(l.date).toDateString() === now.toDateString()));
   return trained ? undefined : id;
