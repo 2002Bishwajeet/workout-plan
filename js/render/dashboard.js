@@ -6,6 +6,7 @@ import { sessionKeyFor } from '../session-logic.js';
 import { torStreak, suggestionFor, primaryKeyFor } from '../progression.js';
 
 let _openSession = null;
+const SESSION_BY_DAY = { 1: 'push-1', 2: 'pull-1', 4: 'legs-1', 6: 'upper-1' };
 
 export function initDashboard(openSessionFn) {
   _openSession = openSessionFn;
@@ -172,13 +173,24 @@ export function renderCoachReminders() {
   });
 }
 
+// The session scheduled for today, or undefined on a rest day or once trained.
+// Checks the date too: finishing the week's last session advances the week, and
+// the new week's copy of today's session is not logged yet.
+export function todaySessionId() {
+  const now = new Date();
+  const id = SESSION_BY_DAY[now.getDay()];
+  const key = sessionKeyFor(Store.state.cycle, Store.state.current_week, id);
+  const trained = (Store.state.log || []).some(l => l.sessionId === id
+    && (l.sessionKey === key || new Date(l.date).toDateString() === now.toDateString()));
+  return trained ? undefined : id;
+}
+
 export function renderWeekGrid() {
   const grid = document.getElementById('weekGrid');
   const week = Store.state?.current_week || 1;
   document.getElementById('advanceWeekBtn').style.display = week >= 12 ? 'none' : '';
   const dow = new Date().getDay();
-  const todayMap = { 1: 'push-1', 2: 'pull-1', 4: 'legs-1', 6: 'upper-1' };
-  const todayId = todayMap[dow];
+  const todayId = SESSION_BY_DAY[dow];
 
   grid.innerHTML = sessionsForWeek(week).map(s => {
     const key = sessionKeyFor(Store.state?.cycle, week, s.id);

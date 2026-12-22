@@ -67,7 +67,7 @@
   color-scheme: light dark;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (prefers-color-scheme: dark), (max-width: 240px) {
   :root {
     --md-primary: #ffb59b;
     --md-on-primary: #5b1b00;
@@ -2104,3 +2104,522 @@ body {
 .sec-rem-arrow { color: var(--torch); font-weight: 700; }
 .sec-rem-name { color: var(--md-on-surface-variant); }
 .sec-rem-change { color: var(--torch); font-weight: 600; }
+
+/* ── Apple Watch (WebKit view, 162-208px wide) ───────────────
+   One exercise at a time: name, load, sets x reps, RPE, Done. The rest of the
+   session scrolls below it with the Digital Crown. Nothing here applies above
+   240px. The host app draws a back button and the clock over the top ~44px.
+   WebKit on watchOS doesn't load web fonts, so the layout must fit in the
+   system font; the 700 weight is for that fallback (Anton has one weight). */
+@media (max-width: 240px) {
+  :root {
+    --w-top: max(44px, env(safe-area-inset-top));
+    --w-side: 5vw;
+    --w-display: "Anton", system-ui, sans-serif;
+    --w-mono: "JetBrains Mono", ui-monospace, monospace;
+    --w-body: "IBM Plex Sans", system-ui, sans-serif;
+    font-synthesis: none;
+    color-scheme: dark;
+  }
+  html,
+  body {
+    font-family: var(--w-body);
+  }
+  .ex-name,
+  .sc-title,
+  .btn-log,
+  .modal h2,
+  .boot .mark,
+  .session-foot .stat .v {
+    font-family: var(--w-display);
+    font-weight: 700;
+  }
+  .label,
+  .sync-pill,
+  .ex-num,
+  .badge,
+  .sc-day,
+  .vt-btn,
+  .tor-btn,
+  .wedit-step,
+  .wedit-unit,
+  .wu-ramp-sets,
+  .wu-time,
+  .session-foot .stat .k,
+  .session-head .back,
+  .field label,
+  .field input,
+  .modal .err,
+  .boot .status {
+    font-family: var(--w-mono);
+  }
+  button,
+  .ex-num {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .container {
+    padding: 0 var(--w-side);
+  }
+  .brand,
+  .nav,
+  main > .foot {
+    display: none;
+  }
+  .topbar,
+  .container {
+    position: static;
+  }
+
+  /* status row: title and count (or the rest timer) left, save state right */
+  .sync-pill {
+    position: absolute;
+    top: var(--w-top);
+    right: calc(var(--w-side) - 4px);
+    z-index: 1;
+    height: 18px;
+    padding: 0 6px;
+    border: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    background: var(--md-sc-highest);
+  }
+  .sync-pill::before {
+    content: ""; /* 44px tall target on an 18px chip */
+    position: absolute;
+    inset: -13px -4px;
+  }
+  .sync-pill::after {
+    content: "Connect";
+  }
+  .sync-pill .dot,
+  .sync-pill:is([data-status="synced"], [data-status="pending"], [data-status="saving"]) {
+    display: none;
+  }
+  .sync-pill[data-status="error"] {
+    color: var(--md-on-error-container);
+    background: var(--md-error-container);
+  }
+  .sync-pill[data-status="error"]::after {
+    content: "Unsaved";
+  }
+  .view,
+  .modal-bg.open {
+    padding: var(--w-top) 0 32px;
+  }
+  .session-head h1,
+  .rest-timer-label,
+  .section-head h2 {
+    height: 18px;
+    padding: 0;
+    font: 600 clamp(12px, 7vw, 14px)/18px var(--w-mono);
+    letter-spacing: 0;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--md-on-surface-variant);
+  }
+
+  /* session */
+  #session.active,
+  #exerciseList {
+    display: flex;
+    flex-direction: column;
+  }
+  .session-head,
+  .session-head > div {
+    display: contents;
+  }
+  .session-head h1 {
+    order: -3;
+  }
+  .session-head h1::after {
+    content: " " attr(data-progress);
+    color: var(--md-primary);
+  }
+  .session-head .label,
+  .session-head .meta,
+  .session-head .back .ic,
+  .btn-log .ic,
+  .session-note,
+  .stat:has(#estTime),
+  .ex-meta,
+  .ex-stat .k,
+  .ex-name .badge:not(.badge-torch),
+  .tor-prompt:not(.ask),
+  .rest-timer-bar,
+  #session:not(.all-done) .session-foot .stats {
+    display: none;
+  }
+  .rest-timer {
+    position: static;
+    z-index: 0; /* flex items stack even when static: stay under the pill */
+    order: -2;
+    margin-top: -18px;
+    border: 0;
+    background: var(--md-surface);
+  }
+  .rest-timer-label {
+    color: var(--md-primary);
+  }
+
+  /* the current exercise */
+  .exercise-row.current {
+    order: -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 4px;
+    align-items: center;
+    position: relative;
+    padding: 0;
+    margin: 0 0 14px;
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+  }
+  .exercise-row.current > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .exercise-row.current .ex-name {
+    font-size: clamp(16px, 10vw, 21px);
+    line-height: 1;
+    text-wrap: balance;
+    text-decoration: none;
+  }
+  .current .ex-name .badge {
+    height: 14px;
+    font-size: 12px;
+    letter-spacing: 0;
+    vertical-align: top;
+  }
+  .current .ex-stat {
+    display: contents;
+  }
+  .current .wedit,
+  .current .wedit-static,
+  .current .ex-stat:nth-child(3) .v {
+    grid-area: 2 / 1 / 3 / 3;
+    justify-self: start;
+    align-items: baseline;
+    gap: 2px;
+  }
+  .current .wedit-static,
+  .current .ex-stat:nth-child(3) .v {
+    font: 700 clamp(32px, 40vw - 32px, 52px)/1 var(--w-display);
+  }
+  .current .wedit-unit {
+    margin-left: 0;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .current .ex-stat:nth-child(4) .v {
+    grid-area: 3 / 1;
+    font: 700 clamp(15px, 9.2vw, 19px)/1.1 var(--w-display);
+    white-space: nowrap;
+  }
+  .current .ex-rpe {
+    grid-area: 3 / 2;
+    height: auto;
+    padding: 0;
+    background: none;
+    font: 700 clamp(15px, 9.2vw, 19px)/1.1 var(--w-display);
+    white-space: nowrap;
+  }
+  .current .ex-num {
+    grid-area: 4 / 1 / 5 / 3;
+    margin-top: 2vw;
+    width: 100%;
+    height: clamp(44px, 27vw, 54px);
+    border: 0;
+    border-radius: var(--r-full);
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    font: 700 22px/1 var(--w-display);
+    text-transform: uppercase;
+    transition: transform 0.12s ease-out;
+  }
+  .current .ex-num span {
+    display: none;
+  }
+  .exercise-row.current .ex-num::after {
+    content: "Done";
+    font-size: inherit;
+  }
+  .exercise-row.current.done .ex-num {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+  }
+  .exercise-row.current.done .ex-num::after {
+    content: "Undo";
+  }
+  .current .ex-num:active,
+  .btn-log:active {
+    transform: scale(0.97);
+  }
+  .exercise-row.current:has(.wedit) {
+    padding-bottom: 50px;
+  }
+  .current .wedit-step {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: calc(50% - 2px);
+    height: 44px;
+  }
+  .current .wedit-step:last-child {
+    left: auto;
+    right: 0;
+  }
+  .readonly .current .ex-num,
+  .readonly .btn-log {
+    display: none;
+  }
+
+  /* every other exercise: tap one to bring it to the top */
+  .exercise-row:not(.current) {
+    display: flex;
+    gap: 10px;
+    min-height: 48px;
+    padding: 6px 12px;
+    margin-bottom: 4px;
+    border-radius: var(--r-md);
+  }
+  .exercise-row:not(.current) > :nth-child(n + 3) {
+    display: none;
+  }
+  .exercise-row:not(.current) .ex-num {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    opacity: 1;
+    pointer-events: none;
+  }
+  .exercise-row:not(.current) .ex-name {
+    font: 600 15px/1.2 var(--w-body);
+  }
+  .exercise-row:not(.current) .badge {
+    display: none;
+  }
+
+  .warmup-block {
+    padding: 12px;
+    border-radius: var(--r-md);
+  }
+  #exerciseList:has(.done) .warmup-block {
+    display: none;
+  }
+  .warmup-block .label,
+  .wu-time {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .wu-item,
+  .wu-ramp-sets {
+    height: auto;
+    padding: 0;
+    background: none;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .tor-prompt.ask {
+    order: -2;
+    gap: 4px;
+    padding: 0;
+    margin: 2px 0 14px;
+    border: 0;
+    background: none;
+  }
+  .tor-prompt .label {
+    font: 500 15px/1.2 var(--w-body);
+    letter-spacing: 0;
+    text-transform: none;
+    text-wrap: balance;
+    color: var(--md-on-surface);
+  }
+  .tor-prompt.ask::before {
+    content: attr(data-name);
+    font: 700 clamp(17px, 10.8vw, 22px)/1 var(--w-display);
+    text-wrap: balance;
+  }
+  .tor-actions {
+    width: 100%;
+  }
+  .tor-btn {
+    flex: 1;
+    height: 44px;
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  /* finish: below the list, or first once everything is ticked */
+  .session-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0;
+    margin: 12px 0;
+    background: none;
+  }
+  .all-done .session-foot {
+    order: -1;
+    margin-top: 6px;
+  }
+  .session-foot .stats {
+    gap: 16px;
+  }
+  .session-foot .stat .k {
+    white-space: nowrap;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .btn-log {
+    justify-content: center;
+    height: 52px;
+    padding: 0 6px;
+    font-size: 16px;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  #session:not(.all-done) .btn-log {
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+  }
+  .variant-toggle {
+    order: 1;
+    display: flex;
+    margin: 0 0 8px;
+  }
+  .vt-btn {
+    flex: 1;
+    height: 44px;
+    padding: 0;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .session-head .back {
+    order: 2;
+    justify-content: center;
+    height: 44px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+
+  /* week: rest days and after finishing. Everything else stays on the phone */
+  #dashboard > :not(#weekGrid, .section-head:has(#advanceWeekBtn)),
+  #advanceWeekBtn {
+    display: none;
+  }
+  .section-head {
+    margin: 0 0 6px;
+  }
+  .grid {
+    gap: 4px;
+  }
+  .session-card {
+    min-height: 52px;
+    padding: 8px 10px;
+    border-radius: var(--r-md);
+    gap: 2px;
+    justify-content: center;
+  }
+  .session-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .session-card.done {
+    opacity: 0.7;
+  }
+  .session-card .sc-top {
+    order: 1;
+  }
+  .session-card .sc-day,
+  .session-card .badge {
+    font-size: 12px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .session-card .badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    height: 18px;
+    padding: 0 6px;
+  }
+  .session-card:not(.done, .today) .badge,
+  .session-card .sc-focus,
+  .session-card .sc-stats {
+    display: none;
+  }
+  .sc-title {
+    font-size: 22px;
+  }
+
+  /* setup and boot */
+  .modal-bg.open {
+    position: static;
+    display: block;
+    padding-inline: var(--w-side);
+    background: none;
+    backdrop-filter: none;
+  }
+  .modal-bg.open ~ .topbar,
+  .modal-bg.open ~ main {
+    display: none;
+  }
+  .modal {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .modal h2 {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .modal .sub,
+  .modal p {
+    display: none;
+  }
+  .modal .field label {
+    margin-bottom: 4px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .modal .field {
+    margin-bottom: 8px;
+  }
+  .modal .field input {
+    height: 46px;
+    border-radius: var(--r-md);
+    font-size: 16px;
+  }
+  .modal .actions {
+    margin: 0;
+  }
+  .modal .actions button.primary {
+    flex: 1;
+    height: 48px;
+    font-size: 17px;
+    background: var(--md-primary); /* :hover sticks after a tap */
+  }
+  .modal .err {
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .boot {
+    padding: var(--w-top) var(--w-side) 0;
+    text-align: center;
+    gap: 10px;
+  }
+  .boot .mark {
+    font-size: 14vw;
+  }
+  .boot .status {
+    font-size: 13px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}

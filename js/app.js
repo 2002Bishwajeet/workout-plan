@@ -1,14 +1,16 @@
 import { Store } from './store.js';
 import { initStatus, setStatus } from './ui/status.js';
 import { initSetupModal, openSetup } from './ui/setup-modal.js';
-import { initDashboard, setDate, renderDashboardHero, renderWeekGrid, renderAdherence, renderBodyweight, renderCoachReminders } from './render/dashboard.js';
+import { initDashboard, setDate, todaySessionId, renderDashboardHero, renderWeekGrid, renderAdherence, renderBodyweight, renderCoachReminders } from './render/dashboard.js';
 import { renderProgramme } from './render/programme.js';
 import { renderWeights } from './render/weights.js';
 import { renderLog } from './render/log.js';
 import { renderStats } from './render/stats.js';
 import { initSession, openSession, renderExerciseList, getActiveSession } from './render/session.js';
+import { initWatch, isWatch } from './ui/watch.js';
 
 function showView(name) {
+  if (isWatch() && name === 'log') name = 'dashboard'; // history stays on the phone
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(name).classList.add('active');
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
@@ -36,6 +38,7 @@ Store.onRender = renderAll;
 initDashboard(openSession);
 initSession(showView);
 initSetupModal(renderAll);
+initWatch(renderAll);
 
 document.querySelectorAll('.nav button').forEach(b => {
   b.addEventListener('click', () => showView(b.dataset.view));
@@ -54,6 +57,8 @@ document.addEventListener('visibilitychange', () => {
   try {
     await Store.load();
     renderAll();
+    const today = todaySessionId();
+    if (isWatch() && today) openSession(today);
     document.getElementById('boot').classList.add('hidden');
   } catch (e) {
     document.getElementById('bootStatus').textContent = `Failed: ${e.message}`;

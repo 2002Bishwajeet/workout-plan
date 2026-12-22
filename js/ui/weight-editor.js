@@ -10,6 +10,7 @@
 // weight (state.json is the source of truth); there is no per-session copy.
 // ─────────────────────────────────────────────────────────────
 import { Store, getWeight } from '../store.js';
+import { isWatch } from './watch.js';
 
 // Per-lift step, falling back to 2.5 for any weight without an explicit one.
 function stepFor(w) {
@@ -35,10 +36,14 @@ export function weightControlHTML(w) {
   if (!Store.editable) {
     return `<span class="wedit-static tabular">${val || '—'}<span class="wedit-unit">${unit}</span></span>`;
   }
+  // Watch: plain text, because a tap on a field opens the system text entry.
+  const field = isWatch()
+    ? `<span class="wedit-static tabular">${val || '—'}</span>`
+    : `<input class="wedit-input tabular" inputmode="decimal" enterkeyhint="done"`
+      + ` aria-label="${w.name} weight" value="${val || ''}" placeholder="—" />`;
   return `<span class="wedit" data-wkey="${w.key}">`
     + `<button class="wedit-step" data-dir="-1" type="button" aria-label="Decrease ${w.name}">−</button>`
-    + `<input class="wedit-input tabular" inputmode="decimal" enterkeyhint="done"`
-    + ` aria-label="${w.name} weight" value="${val || ''}" placeholder="—" />`
+    + field
     + `<span class="wedit-unit">${unit}</span>`
     + `<button class="wedit-step" data-dir="1" type="button" aria-label="Increase ${w.name}">+</button>`
     + `</span>`;

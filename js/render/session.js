@@ -6,6 +6,7 @@ import { WARMUPS, rampSets } from '../data/warmups.js';
 import { HOME_SESSIONS, HOME_PREP } from '../data/home-sessions.js';
 import { primaryKeyFor, torStreak, suggestionFor, TOR_TARGET } from '../progression.js';
 import { weightControlHTML, bindWeightControls } from '../ui/weight-editor.js';
+import { renderWatchSession } from '../ui/watch.js';
 
 let activeSession = null;
 let _showView = null;
@@ -231,7 +232,7 @@ export function renderExerciseList() {
     }
     return `
       <div class="exercise-row ${isDone ? 'done' : ''}" data-idx="${idx}">
-        <div class="ex-num"><span>${String(idx+1).padStart(2,'0')}</span></div>
+        <div class="ex-num" role="button"><span>${String(idx+1).padStart(2,'0')}</span></div>
         <div>
           <div class="ex-name">${e.name}${calMark}${torMark}</div>
           <div class="ex-meta">${e.sets} sets · ${e.reps} reps</div>
@@ -284,4 +285,5 @@ export function renderExerciseList() {
   document.getElementById('totalSets').textContent = totalSets;
   document.getElementById('totalVolume').textContent = Math.round(totalVol).toLocaleString();
   document.getElementById('estTime').textContent = '~' + Math.min(75, Math.max(45, 35 + totalSets * 2));
+  renderWatchSession(wrap, key, doneArr);
 }
