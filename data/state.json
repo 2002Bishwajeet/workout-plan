@@ -179,13 +179,7 @@
       }
     ]
   },
-  "in_progress": {
-    "2-8-legs-1": [
-      1,
-      2,
-      3
-    ]
-  },
+  "in_progress": {},
   "bodyweight_log": [],
   "log": [
     {
@@ -901,9 +895,20 @@
       "top_of_range": {
         "dip": true
       }
+    },
+    {
+      "date": "2026-12-22T13:24:53.636Z",
+      "week": 8,
+      "name": "Legs",
+      "sessionId": "legs-1",
+      "sessionKey": "2-8-legs-1",
+      "sets": 20,
+      "vol": 13522,
+      "focus": "Leg press intensity · quad + posterior chain",
+      "notes": "Did barbell squats with machjnr 90kg 4-5 rep for 4 sets"
     }
   ],
-  "updated_at": "2026-12-22T13:22:55.286Z",
+  "updated_at": "2026-12-22T13:24:54.728Z",
   "weight_history": [
     {
       "date": "2026-07-27T16:45:46.764Z",
