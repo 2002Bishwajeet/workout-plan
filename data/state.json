@@ -179,7 +179,11 @@
       }
     ]
   },
-  "in_progress": {},
+  "in_progress": {
+    "2-8-legs-1": [
+      1
+    ]
+  },
   "bodyweight_log": [],
   "log": [
     {
@@ -897,7 +901,7 @@
       }
     }
   ],
-  "updated_at": "2026-12-22T12:32:39.477Z",
+  "updated_at": "2026-12-22T13:05:28.244Z",
   "weight_history": [
     {
       "date": "2026-07-27T16:45:46.764Z",
