@@ -30,7 +30,7 @@ function renderTonnageChart(log, week, cycle) {
   }
   const maxTotal = Math.max(...weeks.map(x => x.total), 1);
   const show = weeks.slice(-12);
-  const barW = 28, gap = 6, H = 60;
+  const barW = 28, gap = 6, H = 60, top = 12; // top: room for the tallest bar's label
   const svgW = show.length * (barW + gap) - gap;
   const bars = show.map(({ w, total }, i) => {
     const x = i * (barW + gap);
@@ -43,7 +43,7 @@ function renderTonnageChart(log, week, cycle) {
       ${total ? `<text x="${x + barW / 2}" y="${y - 3}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8" fill="${isCurrent ? 'var(--torch)' : 'var(--md-on-surface-variant)'}">${(total/1000).toFixed(1)}t</text>` : ''}
     </g>`;
   }).join('');
-  el.innerHTML = `<svg width="100%" viewBox="0 0 ${svgW} ${H + 22}" preserveAspectRatio="xMinYMid meet" style="overflow:visible">${bars}</svg>`;
+  el.innerHTML = `<svg width="100%" viewBox="0 ${-top} ${svgW} ${H + top + 22}" preserveAspectRatio="xMinYMid meet" style="overflow:visible">${bars}</svg>`;
 }
 
 function renderVolumeTable(log, week, cycle) {
@@ -71,9 +71,7 @@ function renderVolumeTable(log, week, cycle) {
         </td>
       </tr>`).join('')}
     </tbody>`;
-  const done = log.length;
-  document.getElementById('statsVolMeta').textContent =
-    `${done} sessions · kg tonnage`;
+  document.getElementById('statsVolMeta').textContent = `Cycle ${String(cycle || 1).padStart(2, '0')} · kg`;
 }
 
 function renderProgression(log) {

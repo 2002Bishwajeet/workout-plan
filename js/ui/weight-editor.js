@@ -41,11 +41,12 @@ export function weightControlHTML(w) {
     ? `<span class="wedit-static tabular">${val || '—'}</span>`
     : `<input class="wedit-input tabular" inputmode="decimal" enterkeyhint="done"`
       + ` aria-label="${w.name} weight" value="${val || ''}" placeholder="—" />`;
+  const step = isWatch() ? stepFor(w) : ''; // tells these from the rest − / +
   return `<span class="wedit" data-wkey="${w.key}">`
-    + `<button class="wedit-step" data-dir="-1" type="button" aria-label="Decrease ${w.name}">−</button>`
+    + `<button class="wedit-step" data-dir="-1" type="button" aria-label="Decrease ${w.name}">−${step}</button>`
     + field
     + `<span class="wedit-unit">${unit}</span>`
-    + `<button class="wedit-step" data-dir="1" type="button" aria-label="Increase ${w.name}">+</button>`
+    + `<button class="wedit-step" data-dir="1" type="button" aria-label="Increase ${w.name}">+${step}</button>`
     + `</span>`;
 }
 

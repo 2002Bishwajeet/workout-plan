@@ -65,7 +65,6 @@ export function renderLog() {
   const log = Store.state?.log || [];
   ensureHealthLoaded(renderLog); // one fetch per page load; re-renders once if data lands
   document.getElementById('logCount').textContent = String(log.length).padStart(2, '0');
-  document.getElementById('loggedCount').textContent = String(log.length).padStart(2, '0');
   if (!log.length) {
     wrap.innerHTML = `<div class="empty-state"><div class="display">No sessions yet</div><p>Complete your first session to commit it to your repo.</p></div>`;
     return;

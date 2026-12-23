@@ -13,6 +13,18 @@ export function sessionKeyFor(cycle, week, id) {
   return (cycle && cycle > 1) ? `${cycle}-${week}-${id}` : `${week}-${id}`;
 }
 
+// Sessions logged in one run of the programme. A session counts once, however
+// often it was logged, and earlier cycles don't count.
+export function cycleProgress(log, cycle) {
+  const logged = new Set(log.map(l => l.sessionKey));
+  let done = 0, total = 0;
+  for (let w = 1; w <= 12; w++) for (const s of sessionsForWeek(w)) {
+    total++;
+    if (logged.has(sessionKeyFor(cycle, w, s.id))) done++;
+  }
+  return { done, total };
+}
+
 // "6-8" → 7, "5" → 5, "AMRAP-1" → 1 (first numbers found); no digits → 8.
 export function parseAvgReps(reps) {
   const m = String(reps).match(/\d+/g);

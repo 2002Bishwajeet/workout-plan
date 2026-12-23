@@ -23,7 +23,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="PROTOCOL" />
-    <title>PROTOCOL — Bishwajeet // Block 01</title>
+    <title>Protocol</title>
     <meta
       name="description"
       content="A GitHub-backed 12-week Push/Pull/Legs training log. RPE-driven, version-controlled — every set you tick is a real git commit."
@@ -177,19 +177,16 @@
             </div>
             <div class="hero-meta">
               <div class="label">Phase</div>
-              <div class="focus" id="phaseDesc">
-                Volume base · RPE 7-8 · Calibration week — flag anything too
-                light or heavy.
-              </div>
+              <div class="focus" id="phaseDesc">—</div>
             </div>
           </div>
           <div class="hero-side">
             <div class="label">Today</div>
             <div class="date" id="todayDate">—</div>
-            <div class="label">Sessions logged</div>
+            <div class="label" id="loggedLabel">Sessions</div>
             <div class="streak mono tabular">
               <span id="loggedCount">00</span
-              ><span style="color: var(--ink-3); font-size: 18px">/52</span>
+              ><span id="loggedTotal" style="color: var(--ink-3); font-size: 18px">/48</span>
             </div>
             <div id="weekStreakWrap" hidden>
               <div class="label">Week streak</div>
@@ -205,6 +202,7 @@
 
         <div id="coachReminders"></div>
 
+        <div id="watchProgress"></div>
         <div class="section-head">
           <h2>This Week</h2>
           <button id="advanceWeekBtn" class="btn-skip-week">Advance Week</button>
@@ -234,72 +232,9 @@
 
         <div class="section-head">
           <h2>Calisthenics Progression</h2>
-          <div class="meta">Block 01 target</div>
+          <div class="meta" id="calisMeta">—</div>
         </div>
-        <div class="grid grid-3">
-          <div class="session-card" style="cursor: default">
-            <div class="sc-top">
-              <div class="sc-day">Push</div>
-              <span class="badge badge-torch">Building</span>
-            </div>
-            <div class="sc-title">Pike Push-ups</div>
-            <div class="sc-focus">
-              Pre-handstand variant. Build to 3×12 strict before progressing to
-              deficit.
-            </div>
-            <div class="sc-stats">
-              <div class="sc-stat">
-                <div class="v">3 × 8</div>
-                <div class="k">Current</div>
-              </div>
-              <div class="sc-stat">
-                <div class="v">3 × 12</div>
-                <div class="k">Target</div>
-              </div>
-            </div>
-          </div>
-          <div class="session-card" style="cursor: default">
-            <div class="sc-top">
-              <div class="sc-day">Pull</div>
-              <span class="badge badge-torch">Building</span>
-            </div>
-            <div class="sc-title">Pull-ups</div>
-            <div class="sc-focus">
-              Bodyweight foundation. Block 02 introduces weighted progression.
-            </div>
-            <div class="sc-stats">
-              <div class="sc-stat">
-                <div class="v">4 × 6</div>
-                <div class="k">Current</div>
-              </div>
-              <div class="sc-stat">
-                <div class="v">+ 10kg</div>
-                <div class="k">B2 target</div>
-              </div>
-            </div>
-          </div>
-          <div class="session-card" style="cursor: default">
-            <div class="sc-top">
-              <div class="sc-day">Push</div>
-              <span class="badge badge-torch">Building</span>
-            </div>
-            <div class="sc-title">Dips</div>
-            <div class="sc-focus">
-              Bodyweight base. Weighted dip becomes primary strength lift in
-              Block 02.
-            </div>
-            <div class="sc-stats">
-              <div class="sc-stat">
-                <div class="v">3 × 8</div>
-                <div class="k">Current</div>
-              </div>
-              <div class="sc-stat">
-                <div class="v">+ 10kg</div>
-                <div class="k">B2 target</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="grid grid-3" id="calisGrid"></div>
       </section>
 
       <!-- PROGRAMME -->
@@ -398,7 +333,7 @@
         </div>
         <div class="section-head">
           <h2>Recent</h2>
-          <div class="meta">Block 01</div>
+          <div class="meta">Newest first</div>
         </div>
         <div id="logEntries"></div>
       </section>

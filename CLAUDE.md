@@ -157,6 +157,10 @@ Check-ins live in `docs/checkins/c<cycle>-week-<WW>.md` (e.g. `c2-week-03.md`), 
 
 The Monday check-in routine (instructions: `docs/checkin-routine.md`) also applies what it recommends: working weights in `data/state.json`, sets/reps/exercise swaps in `js/data/sessions.js`, and app fixes or features, committed straight to `main` once `node --test tests/*.test.mjs` passes. A direct `state.json` commit is safe: the app's next save gets a 409, reloads the fresh state and replays its own unsaved changes on it.
 
+### Apple Watch layout
+
+The same page, below 240px wide, shown on the watch by the Tikli app. Styles are the last block of `css/style.css`, behaviour is `js/ui/watch.js`, and the rest timer is `js/ui/rest-timer.js` (its length is a per-device setting in localStorage). No web fonts, dialogs, service workers or wrist haptics there. `Store.refresh()` runs when the page comes back into view, so ticks made on the phone show up on the watch and the other way round.
+
 ### Add weeks 2-12 of session data
 
 Currently `SESSIONS_W1` is a single array for Week 1. To support all 12 weeks:

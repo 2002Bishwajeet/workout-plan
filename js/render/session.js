@@ -7,6 +7,7 @@ import { HOME_SESSIONS, HOME_PREP } from '../data/home-sessions.js';
 import { primaryKeyFor, torStreak, suggestionFor, TOR_TARGET } from '../progression.js';
 import { weightControlHTML, bindWeightControls } from '../ui/weight-editor.js';
 import { confirmFinish, isWatch, renderWatchSession } from '../ui/watch.js';
+import { startRest, stopRest } from '../ui/rest-timer.js';
 
 let activeSession = null;
 let _showView = null;
@@ -14,37 +15,6 @@ let _showView = null;
 // `${sessionKeyFor(...)}-home` so indices never collide with the gym list;
 // completion logs the SAME sessionKey as the gym twin, so advancement/adherence just work.
 let homeMode = false;
-
-// ─── Rest timer ──────────────────────────────────────────────────────────────
-let _restTimerHandle = null;
-const REST_SECS = 90;
-
-function startRestTimer() {
-  const el = document.getElementById('restTimer');
-  const bar = document.getElementById('restTimerBar');
-  const lbl = document.getElementById('restTimerLabel');
-  if (!el) return;
-  clearInterval(_restTimerHandle);
-  const end = Date.now() + REST_SECS * 1000; // the clock, not ticks: timers pause with the page
-  el.hidden = false;
-  const tick = () => {
-    const remaining = Math.max(0, Math.round((end - Date.now()) / 1000));
-    lbl.textContent = remaining > 0 ? `Rest  ${remaining}s` : 'Go';
-    bar.style.width = `${(remaining / REST_SECS) * 100}%`;
-    if (remaining === 0) {
-      clearInterval(_restTimerHandle);
-      setTimeout(() => { el.hidden = true; }, 800);
-    }
-  };
-  tick();
-  _restTimerHandle = setInterval(tick, 1000);
-}
-
-function stopRestTimer() {
-  clearInterval(_restTimerHandle);
-  const el = document.getElementById('restTimer');
-  if (el) el.hidden = true;
-}
 
 const homeVariant = s => HOME_SESSIONS[s.id] || null;
 const activeExercises = s => (homeMode && homeVariant(s)) ? homeVariant(s).exercises : s.exercises;
@@ -66,13 +36,16 @@ function setVariant(home) {
 export function initSession(showViewFn) {
   _showView = showViewFn;
 
-  document.getElementById('backBtn').addEventListener('click', () => { stopRestTimer(); _showView('dashboard'); });
+  document.getElementById('backBtn').addEventListener('click', () => {
+    if (!isWatch()) stopRest(); // watch: looking at the week must not end the rest
+    _showView('dashboard');
+  });
   document.getElementById('variantGym').addEventListener('click', () => setVariant(false));
   document.getElementById('variantHome').addEventListener('click', () => setVariant(true));
 
   document.getElementById('completeBtn').addEventListener('click', () => {
     if (!activeSession || !confirmFinish()) return;
-    stopRestTimer();
+    stopRest();
     const s = activeSession;
     const pad = n => String(n).padStart(2, '0');
     const startWeek = Store.state.current_week;
@@ -285,7 +258,7 @@ export function renderExerciseList() {
         if (ticking && !arr.includes(idx)) arr.push(idx);
         st.in_progress[key] = arr;
       }, `Tick: ${exName} (${s.title}${homeMode ? ' · Home' : ''})`, { flush: isWatch() });
-      if (ticking && Store.editable) startRestTimer();
+      if (ticking && Store.editable) startRest();
     });
   });
   bindWeightControls(wrap);

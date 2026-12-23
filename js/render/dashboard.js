@@ -1,8 +1,9 @@
 import { Store } from '../store.js';
 import { sessionsForWeek } from '../data/sessions.js';
-import { blockForWeek } from '../data/programme.js';
+import { HOME_SESSIONS } from '../data/home-sessions.js';
+import { PROGRAMME, WEEK_FOCUS, blockForWeek } from '../data/programme.js';
 import { ensureHealthLoaded, healthWorkouts, matchWorkout } from '../health.js';
-import { sessionKeyFor } from '../session-logic.js';
+import { cycleProgress, sessionKeyFor } from '../session-logic.js';
 import { torStreak, suggestionFor, primaryKeyFor } from '../progression.js';
 
 let _openSession = null;
@@ -83,6 +84,13 @@ export function renderDashboardHero() {
   if (!Store.state) return;
   document.getElementById('blockNum').innerHTML = `<em>${String(blockForWeek(Store.state.current_week)).padStart(2,'0')}</em>`;
   document.getElementById('weekNum').textContent = String(Store.state.current_week).padStart(2,'0');
+  const week = Store.state.current_week || 1;
+  const block = PROGRAMME.blocks[blockForWeek(week) - 1];
+  const inCycle = cycleProgress(Store.state.log || [], Store.state.cycle);
+  document.getElementById('phaseDesc').textContent = `${block.name} · RPE ${block.rpe} · ${WEEK_FOCUS[week]}. ${block.focus}.`;
+  document.getElementById('loggedCount').textContent = String(inCycle.done).padStart(2, '0');
+  document.getElementById('loggedTotal').textContent = `/${inCycle.total}`;
+  document.getElementById('loggedLabel').textContent = `Sessions · Cycle ${String(Store.state.cycle || 1).padStart(2, '0')}`;
   const streak = weekStreak(Store.state.log || [], Store.state.current_week || 1, Store.state.cycle);
   const streakEl = document.getElementById('weekStreakVal');
   const streakWrap = document.getElementById('weekStreakWrap');
@@ -195,9 +203,48 @@ export function sessionToOpen() {
   return trained ? undefined : id;
 }
 
+// Watch only: where this week and the programme stand, above the week's split.
+function renderWatchProgress(week) {
+  const logged = new Set((Store.state?.log || []).map(l => l.sessionKey));
+  const sessions = sessionsForWeek(week);
+  const done = sessions.filter(s => logged.has(sessionKeyFor(Store.state?.cycle, week, s.id))).length;
+  const block = blockForWeek(week);
+  document.getElementById('watchProgress').innerHTML = `
+    <div class="wp-week">Week ${week}/12</div>
+    <div class="wp-count tabular">${done}/${sessions.length}<span>done</span></div>
+    <div class="wp-bar" aria-hidden="true">${Array.from({ length: 12 }, (_, i) =>
+      `<i class="${i + 1 < week ? 'past' : i + 1 === week ? 'now' : ''}"></i>`).join('')}</div>
+    <div class="wp-block">${PROGRAMME.blocks[block - 1].name} block</div>`;
+}
+
+// The three calisthenics lifts: what this block prescribes, and the next one.
+export function renderCalisthenics() {
+  const grid = document.getElementById('calisGrid');
+  if (!grid || !Store.state) return;
+  const week = Store.state.current_week || 1;
+  const block = blockForWeek(week);
+  const nextWeek = PROGRAMME.blocks[block]?.weeks[0];
+  document.getElementById('calisMeta').textContent = `Block ${String(block).padStart(2, '0')}`;
+  const find = (w, id, name) => sessionsForWeek(w).find(s => s.id === id).exercises.find(e => e.name.includes(name));
+  const stat = (e, k) => e ? `<div class="sc-stat"><div class="v">${e.sets} × ${e.reps}</div><div class="k">${k}</div></div>` : '';
+  grid.innerHTML = [['push-1', 'Pike Push-up', 'Push'], ['pull-1', 'Pull-up', 'Pull'], ['upper-1', 'Dip', 'Upper +']].map(([id, name, day]) => {
+    const now = find(week, id, name);
+    const next = nextWeek && find(nextWeek, id, name);
+    if (!now) return '';
+    return `
+      <div class="session-card" style="cursor: default">
+        <div class="sc-top"><div class="sc-day">${day}</div><span class="badge badge-torch">RPE ${now.rpe}</span></div>
+        <div class="sc-title">${now.name}</div>
+        <div class="sc-stats">${stat(now, 'This block')}${stat(next, 'Next block')}</div>
+      </div>`;
+  }).join('');
+}
+
 export function renderWeekGrid() {
   const grid = document.getElementById('weekGrid');
   const week = Store.state?.current_week || 1;
+  const ip = Store.state?.in_progress || {};
+  renderWatchProgress(week);
   document.getElementById('advanceWeekBtn').style.display = week >= 12 ? 'none' : '';
   const dow = new Date().getDay();
   const todayId = SESSION_BY_DAY[dow];
@@ -207,7 +254,10 @@ export function renderWeekGrid() {
     const done = Store.state?.log?.some(l => l.sessionKey === key);
     const isToday = s.id === todayId && !done;
     const cls = done ? 'done' : (isToday ? 'today' : '');
+    const started = ip[key]?.length ? `${ip[key].length}/${s.exercises.length}`
+                  : ip[`${key}-home`]?.length ? `${ip[`${key}-home`].length}/${HOME_SESSIONS[s.id].exercises.length}` : '';
     const badge = done ? '<span class="badge">Done</span>'
+                       : started ? `<span class="badge badge-torch started">${started}</span>`
                        : isToday ? '<span class="badge badge-torch">Today</span>'
                        : (s.optional ? '<span class="badge">Optional</span>'
                                               : '<span class="badge">Upcoming</span>');

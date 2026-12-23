@@ -127,3 +127,32 @@ test('three quick saves make no empty commit', async () => {
   assert.deepEqual(server.state.ticks, [0, 1, 2]);
   assert.ok(server.posts.every(p => p.message !== 'Update state'), JSON.stringify(server.posts.map(p => p.message)));
 });
+
+test('refresh picks up what another device saved', async () => {
+  otherDeviceSaves(s => s.ticks.push(7));
+  await Store.refresh();
+  assert.deepEqual(Store.state.ticks, [7]);
+  Store.update(...tick(1), { flush: true });
+  await idle();
+  assert.deepEqual(server.state.ticks, [7, 1]);
+  assert.equal(server.conflicts, 0);
+});
+
+test('a change made while refreshing is kept and saved', async () => {
+  otherDeviceSaves(s => s.ticks.push(7));
+  const refreshing = Store.refresh();
+  Store.update(...tick(1), { flush: true });
+  await refreshing;
+  await idle();
+  assert.deepEqual(server.state.ticks, [7, 1]);
+});
+
+test('refresh retries a failed save instead of dropping it', async () => {
+  server.reject = 500;
+  Store.update(...tick(1), { flush: true });
+  await idle();
+  server.reject = 0;
+  await Store.refresh();
+  assert.deepEqual(server.state.ticks, [1]);
+  assert.equal(Store.dirty, false);
+});

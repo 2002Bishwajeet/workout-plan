@@ -51,6 +51,30 @@ export const Store = {
     return this.state;
   },
 
+  // Pick up what another device saved (a tick on the watch, an edit on the
+  // phone) when this page comes back into view. Queued behind any save, and
+  // quiet: if it fails, the state on screen stays and the next save reports it.
+  refresh() {
+    if (!this.state) return;
+    if (this.dirty) return this.save();
+    this._saveChain = (this._saveChain || Promise.resolve()).then(async () => {
+      if (this.pending.length) return;
+      try {
+        const res = await fetch(`${WORKER_URL}/state`);
+        if (!res.ok) return;
+        const body = await res.json();
+        if (!body.state || body.sha === this.sha) return;
+        this.state = body.state;
+        this.sha = body.sha;
+        for (const p of this.pending) p.mutator(this.state); // made while loading
+        if (this.onRender) this.onRender();
+      } catch (err) {
+        console.error('Refresh failed:', err);
+      }
+    });
+    return this._saveChain;
+  },
+
   // A mutator can run again on newer state (see load), so write it as "make it
   // so" rather than "toggle", and take the time and the choice outside it.
   update(mutator, message, opts = {}) {

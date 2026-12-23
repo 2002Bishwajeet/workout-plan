@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseAvgReps, sessionVolume, completionPlan } from '../js/session-logic.js';
+import { parseAvgReps, sessionVolume, completionPlan, cycleProgress } from '../js/session-logic.js';
 import { sessionsForWeek } from '../js/data/sessions.js';
 
 test('parseAvgReps', () => {
@@ -65,4 +65,10 @@ test('completionPlan: capped at week 12', () => {
   const plan = completionPlan(12, s12, logged(['12-push-1', '12-pull-1', '12-legs-1']));
   assert.equal(plan.finishing, false);
   assert.equal(plan.finalWeek, 12);
+});
+
+test('cycleProgress counts each session of this cycle once', () => {
+  const log = ['1-push-1', '2-1-push-1', '2-1-push-1', '2-8-legs-1'].map(sessionKey => ({ sessionKey }));
+  assert.deepEqual(cycleProgress(log, 2), { done: 2, total: 48 });
+  assert.deepEqual(cycleProgress(log, undefined), { done: 1, total: 48 });
 });

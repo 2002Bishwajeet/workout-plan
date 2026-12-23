@@ -2105,6 +2105,10 @@ body {
 .sec-rem-name { color: var(--md-on-surface-variant); }
 .sec-rem-change { color: var(--torch); font-weight: 600; }
 
+#watchProgress {
+  display: none; /* watch only */
+}
+
 /* ── Apple Watch (WebKit view, 162-208px wide) ───────────────
    One exercise at a time: name, load, sets x reps, RPE, Done. The rest of the
    session scrolls below it with the Digital Crown. Nothing here applies above
@@ -2120,6 +2124,7 @@ body {
     --w-body: "IBM Plex Sans", system-ui, sans-serif;
     font-synthesis: none;
     color-scheme: dark;
+    --md-surface: #000; /* the clock sits on the page */
   }
   html,
   body {
@@ -2215,8 +2220,7 @@ body {
     padding: var(--w-top) 0 32px;
   }
   .session-head h1,
-  .rest-timer-label,
-  .section-head h2 {
+  .wp-week {
     height: 18px;
     padding: 0;
     font: 600 clamp(12px, 7vw, 14px)/18px var(--w-mono);
@@ -2254,20 +2258,9 @@ body {
   .ex-stat .k,
   .ex-name .badge:not(.badge-torch),
   .tor-prompt:not(.ask),
-  .rest-timer-bar,
+  .rest-timer,
   #session:not(.all-done) .session-foot .stats {
     display: none;
-  }
-  .rest-timer {
-    position: static;
-    z-index: 0; /* flex items stack even when static: stay under the pill */
-    order: -2;
-    margin-top: -18px;
-    border: 0;
-    background: var(--md-surface);
-  }
-  .rest-timer-label {
-    color: var(--md-primary);
   }
 
   /* the current exercise */
@@ -2278,7 +2271,7 @@ body {
     gap: 2px 4px;
     align-items: center;
     position: relative;
-    padding: 0;
+    padding: 0 0 50px;
     margin: 0 0 14px;
     border-radius: 0;
     background: none;
@@ -2336,15 +2329,65 @@ body {
   .current .ex-num {
     grid-area: 4 / 1 / 5 / 3;
     margin-top: 2vw;
-    width: 100%;
+    justify-self: end;
+    width: calc(50% - 2px);
     height: clamp(44px, 27vw, 54px);
     border: 0;
     border-radius: var(--r-full);
     background: var(--md-primary);
     color: var(--md-on-primary);
-    font: 700 22px/1 var(--w-display);
+    font: 700 20px/1 var(--w-display);
     text-transform: uppercase;
     transition: transform 0.12s ease-out;
+  }
+
+  /* rest: start it beside Done, set its length in the row at the bottom */
+  .rest-btn {
+    grid-area: 4 / 1 / 5 / 3;
+    margin-top: 2vw;
+    justify-self: start;
+    width: calc(50% - 2px);
+    height: clamp(44px, 27vw, 54px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-full);
+    background: var(--md-secondary-container);
+    color: var(--md-on-secondary-container);
+    font: 700 20px/1 var(--w-display);
+    text-transform: uppercase;
+  }
+  .rest-btn.running {
+    background: var(--md-sc-highest);
+    color: var(--md-primary);
+    font-size: clamp(22px, 15vw, 28px);
+  }
+  .rest-btn.over {
+    background: var(--md-tertiary);
+    color: var(--md-on-tertiary);
+    font-size: 26px;
+  }
+  .rest-set {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rest-set button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--md-sc-high);
+    color: var(--md-on-surface);
+    font: 600 20px/1 var(--w-body);
+  }
+  .rest-len {
+    font: 600 clamp(12px, 7vw, 14px)/1 var(--w-body);
+    white-space: nowrap;
   }
   .current .ex-num span {
     display: none;
@@ -2361,22 +2404,27 @@ body {
     content: "Undo";
   }
   .current .ex-num:active,
+  .rest-btn:active,
   .btn-log:active {
     transform: scale(0.97);
   }
   .exercise-row.current:has(.wedit) {
-    padding-bottom: 50px;
+    padding-bottom: 100px;
   }
   .current .wedit-step {
     position: absolute;
-    bottom: 0;
+    bottom: 50px;
     left: 0;
     width: calc(50% - 2px);
     height: 44px;
+    font-size: 16px;
   }
   .current .wedit-step:last-child {
     left: auto;
     right: 0;
+  }
+  .readonly .rest-btn {
+    width: 100%;
   }
   .readonly .current .ex-num,
   .readonly .btn-log {
@@ -2398,6 +2446,7 @@ body {
   .exercise-row:not(.current) .ex-num {
     width: 24px;
     height: 24px;
+    transition: none; /* shrinking from button size would push the page sideways */
     font-size: 12px;
     opacity: 1;
     pointer-events: none;
@@ -2513,12 +2562,40 @@ body {
   }
 
   /* week: rest days and after finishing. Everything else stays on the phone */
-  #dashboard > :not(#weekGrid, .section-head:has(#advanceWeekBtn)),
-  #advanceWeekBtn {
+  #dashboard > :not(#weekGrid, #watchProgress) {
     display: none;
   }
-  .section-head {
-    margin: 0 0 6px;
+  #watchProgress {
+    display: block;
+    margin-bottom: 10px;
+  }
+  .wp-count {
+    font: 700 clamp(32px, 24vw, 48px)/1.05 var(--w-display);
+  }
+  .wp-count span {
+    margin-left: 6px;
+    font: 600 16px/1 var(--w-body);
+    color: var(--md-on-surface-variant);
+  }
+  .wp-bar {
+    display: flex;
+    gap: 3px;
+    margin: 4px 0;
+  }
+  .wp-bar i {
+    flex: 1;
+    height: 6px;
+    background: var(--md-sc-highest);
+  }
+  .wp-bar .past {
+    background: var(--md-primary-container);
+  }
+  .wp-bar .now {
+    background: var(--torch);
+  }
+  .wp-block {
+    font: 500 14px/1.2 var(--w-body);
+    color: var(--md-on-surface-variant);
   }
   .grid {
     gap: 4px;
@@ -2553,13 +2630,13 @@ body {
     height: 18px;
     padding: 0 6px;
   }
-  .session-card:not(.done, .today) .badge,
+  .session-card:not(.done, .today) .badge:not(.started),
   .session-card .sc-focus,
   .session-card .sc-stats {
     display: none;
   }
   .sc-title {
-    font-size: 22px;
+    font-size: clamp(19px, 11.5vw, 22px);
   }
 
   /* setup and boot */
